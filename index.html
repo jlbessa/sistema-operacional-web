@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniOS Simulator</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    MiniOS Simulator
+  </div>
+  <div class="clock-display">
+    <span>TICK <span id="hdr-tick">0</span></span>
+    <span>CPU <span id="hdr-cpu">IDLE</span></span>
+    <span>MEM <span id="hdr-mem">0/16</span></span>
+  </div>
+</header>
+
+<!-- ── MAIN GRID ── -->
+<div class="main-grid" style="flex:1;overflow:hidden;">
+
+  <!-- COLUNA ESQUERDA: Fila de Prontos -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title green">Fila de Prontos</div>
+      <span class="panel-count" id="ready-count">0</span>
+    </div>
+    <div class="panel-body" id="ready-queue"></div>
+  </div>
+
+  <!-- COLUNA CENTRAL -->
+  <div class="center-panel">
+
+    <!-- CPU em execução -->
+    <div class="cpu-box">
+      <div class="cpu-label">CPU — em execução</div>
+      <div id="cpu-process"><span class="cpu-idle">— idle —</span></div>
+    </div>
+
+    <!-- Barra de quantum -->
+    <div style="padding: 0 24px 12px; display:flex; flex-direction:column; gap:4px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;">Quantum</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);" id="quantum-label">0 / 0</span>
+      </div>
+      <div class="quantum-bar"><div class="quantum-fill" id="quantum-fill" style="width:0%"></div></div>
+    </div>
+
+    <!-- Controles -->
+    <div class="controls-box">
+      <div class="field">
+        <label>Nome</label>
+        <input type="text" id="in-name" placeholder="proc_A" maxlength="10">
+      </div>
+      <div class="field">
+        <label>Burst (ticks)</label>
+        <input type="number" id="in-burst" value="8" min="1" max="50">
+      </div>
+      <div class="field">
+        <label>Prioridade</label>
+        <select id="in-prio">
+          <option value="high">Alta</option>
+          <option value="medium" selected>Média</option>
+          <option value="low">Baixa</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Memória (blocos)</label>
+        <input type="number" id="in-mem" value="2" min="1" max="4">
+      </div>
+      <button class="btn btn-primary" onclick="createProcess()">+ Criar Processo</button>
+
+      <div class="clock-controls">
+        <span class="speed-label">Quantum:</span>
+        <input type="number" id="in-quantum" value="4" min="1" max="20"
+          style="font-family:var(--mono);font-size:12px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:6px 10px;width:60px;outline:none;">
+        <button class="btn btn-green" id="btn-play" onclick="toggleClock()">▶ Play</button>
+        <button class="btn btn-ghost" onclick="stepClock()">Step</button>
+        <span class="speed-label">Velocidade:</span>
+        <select onchange="changeSpeed(this.value)"
+          style="font-family:var(--mono);font-size:12px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:6px 10px;outline:none;">
+          <option value="1200">Lenta</option>
+          <option value="700" selected>Normal</option>
+          <option value="300">Rápida</option>
+          <option value="100">Turbo</option>
+        </select>
+        <button class="btn btn-red" onclick="resetAll()">Reset</button>
+      </div>
+    </div>
+
+    <!-- Log -->
+    <div class="log-panel" id="log-panel"></div>
+  </div>
+
+  <!-- COLUNA DIREITA: Bloqueados + Memória + Finalizados -->
+  <div class="panel" style="border-right:none;border-left:1px solid var(--border);display:flex;flex-direction:column;">
+
+    <!-- Bloqueados (I/O) -->
+    <div class="panel-header">
+      <div class="panel-title yellow">Bloqueados (I/O)</div>
+      <span class="panel-count" id="blocked-count">0</span>
+    </div>
+    <div class="panel-body" id="blocked-queue" style="max-height:200px;"></div>
+
+    <!-- Memória -->
+    <div class="panel-header" style="border-top:1px solid var(--border);">
+      <div class="panel-title cyan">Mapa de Memória</div>
+      <span class="panel-count" id="mem-count">0/16</span>
+    </div>
+    <div class="mem-grid" id="mem-grid"></div>
+    <div class="mem-legend" id="mem-legend"></div>
+
+    <!-- Finalizados -->
+    <div class="panel-header" style="border-top:1px solid var(--border);">
+      <div class="panel-title purple">Finalizados</div>
+      <span class="panel-count" id="done-count">0</span>
+    </div>
+    <div class="panel-body" id="done-queue"></div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
